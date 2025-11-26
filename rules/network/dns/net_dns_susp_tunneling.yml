@@ -1,0 +1,28 @@
+title: DNS Tunneling Detection (Long + Encoded Subdomains)
+id: 0d9f8e33-ef64-4b93-bec2-1c9f432cd8b1
+status: experimental
+description: Detects potential DNS tunneling based on unusually long or Base32/Base64-encoded DNS subdomains, often used for covert C2 or exfiltration.
+author: Majeti SaiRajKumar
+references:
+  - https://attack.mitre.org/techniques/T1071/004/
+logsource:
+  category: dns
+detection:
+  long_queries:
+    query|re: '([a-zA-Z0-9]{20,}\.){2,}'
+  base32:
+    query|re: '(?:[A-Z2-7]{20,}\.){2,}'
+  base64:
+    query|re: '(?:[A-Za-z0-9+/]{20,}=*\.){2,}'
+  condition: long_queries or base32 or base64
+fields:
+  - src_ip
+  - domain
+  - query
+  - dns_query_length
+falsepositives:
+  - CDNs or legitimate tracking services with long subdomains
+level: high
+tags:
+  - attack.command_and_control
+  - attack.T1071.004
